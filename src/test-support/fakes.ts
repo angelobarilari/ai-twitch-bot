@@ -3,6 +3,7 @@ import type { StateStore } from "../stores/types.js";
 import type { TwitchClient } from "../twitch/types.js";
 import type { MessageHandler } from "../types/commands.js";
 import { loadConfig } from "../config/validate.js";
+import type { ChannelEvent } from "../integrations/channel-events.js";
 
 /**
  * Creates a memory store whose failed writes preserve its previous value.
@@ -70,6 +71,7 @@ export const createFakeProvider = (ask: AiProvider["ask"] = async () => "A safe 
  * @returns Transport, messages, lifecycle counts, and incoming-message injection.
  */
 export const createFakeTwitch = () => {
+  let channelEvent = (_event: ChannelEvent): void => {};
   let connected = (): void => {};
   let reconnect = (): void => {};
   let disconnected = (): void => {};
@@ -81,6 +83,9 @@ export const createFakeTwitch = () => {
   let failSay = false;
   const replies: string[] = [];
   const client: TwitchClient = {
+    onChannelEvent: (listener) => {
+      channelEvent = listener;
+    },
     onConnected: (listener) => {
       connected = listener;
     },
@@ -110,6 +115,7 @@ export const createFakeTwitch = () => {
   };
   return {
     client,
+    channelEvent: (event: ChannelEvent) => channelEvent(event),
     replies,
     receive: (...args: Parameters<MessageHandler>) => message(...args),
     reconnect: () => reconnect(),

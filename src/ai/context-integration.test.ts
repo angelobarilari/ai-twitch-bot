@@ -15,7 +15,7 @@ test("successful delivered turns reach the next request only for the same viewer
   const fake = createFakeProvider();
   const twitch = createFakeTwitch();
   const app = createApp({
-    config: createTestConfig(),
+    config: { ...createTestConfig(), channel: "channel" },
     client: twitch.client,
     aiState: createMemoryStore(true),
     language: createMemoryStore("auto"),
@@ -35,10 +35,10 @@ test("successful delivered turns reach the next request only for the same viewer
   assert.equal(fake.calls[0]!.options!.history!.length, 0);
   assert.equal(fake.calls[1]!.options!.history!.length, 1);
   assert.equal(fake.calls[2]!.options!.history!.length, 0);
-  assert.equal(fake.calls[3]!.options!.history!.length, 0);
+  assert.equal(fake.calls.length, 3);
   await app.handleMessage("channel", { username: "a" }, "!clearcontext", false);
   await app.handleMessage("channel", { username: "a" }, "!question hello", false);
-  assert.equal(fake.calls[4]!.options!.history!.length, 0);
+  assert.equal(fake.calls[3]!.options!.history!.length, 0);
   const body = buildGeminiBody("current", "auto", 100, false, [
     { question: "prior", answer: "answer" },
   ]);

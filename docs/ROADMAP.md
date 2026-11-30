@@ -436,16 +436,18 @@ Ferramentas implementadas:
 
 **Prioridade:** baixa.
 
+**Status:** implementada na branch `feature/phase-7-integrations`, pendente de revisão e integração. Consulte [INTEGRATIONS.md](./INTEGRATIONS.md) para configuração, limites e testes.
+
 ## Entregaveis
 
-- [ ] Suporte a boas-vindas e eventos de canal.
-- [ ] Integração opcional com Twitch EventSub.
-- [ ] Comandos de uptime e clips.
-- [ ] Dashboard local para fila e estado.
-- [ ] Interface de moderação de memória.
-- [ ] Integração opcional com OBS sem controle irrestrito do computador.
-- [ ] Suporte a mais de um canal.
-- [ ] Suporte a provedores de IA adicionais.
+- [x] Suporte a boas-vindas e eventos de canal.
+- [x] Integração opcional com Twitch EventSub.
+- [x] Comandos de uptime e clips.
+- [x] Dashboard local para fila e estado.
+- [x] Interface de moderação de memória.
+- [x] Integração opcional com OBS sem controle irrestrito do computador.
+- [x] Suporte a mais de um canal.
+- [x] Suporte a provedores de IA adicionais.
 
 ## Criterios de conclusao
 
@@ -531,6 +533,6 @@ Ferramentas implementadas:
 
 # Próxima entrega recomendada
 
-Revisar e integrar a Fase 6. A entrega acrescenta ferramentas de leitura via function calling nativo, allowlist, schemas fechados, limites por pergunta/ferramenta, timeouts e consulta opcional a uma API pública fixa. Não iniciar a Fase 7 antes da validação e integração da Fase 6.
+Revisar e integrar a Fase 7. A Fase 6 já está integrada à main. A nova entrega acrescenta integrações opcionais, dashboard autenticado em loopback, moderação de memória, canais isolados e provedores de texto adicionais. Validar credenciais e disponibilidade dos serviços no ambiente do operador antes de ativar integrações reais; a suíte automatizada utiliza fakes e HTTP local.
 
 As orientações de operação e recuperação de persistência estão no [README.md](../README.md#operating-and-troubleshooting).

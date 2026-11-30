@@ -9,6 +9,9 @@ import { normalizeChatText } from "../safety/normalize-chat-text/index.js";
 import { createAbuseLimiter } from "../safety/rate-limiter.js";
 import { isModerator } from "../safety/permissions.js";
 const knownCommands = new Set([
+  "uptime",
+  "clips",
+  "obs",
   "ai",
   "about",
   "help",

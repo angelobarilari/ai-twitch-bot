@@ -1,4 +1,11 @@
 import { createToolProvider } from "./ai/tool-provider.js";
+import { createAdditionalProvider } from "./ai/additional-provider.js";
+import { configuredSecrets } from "./config/secrets.js";
+import { createChannelApi, type ChannelApi } from "./integrations/helix.js";
+import { createChannelEvents } from "./integrations/channel-events.js";
+import { createUptimeCommand } from "./commands/uptime/index.js";
+import { createClipsCommand } from "./commands/clips/index.js";
+import { createObsCommand } from "./commands/obs/index.js";
 import { createToolRegistry } from "./tools/registry.js";
 import { createLocalTools } from "./tools/local.js";
 import { createWeatherTool } from "./tools/weather.js";
@@ -54,11 +61,36 @@ export const createApp = (options: {
   persona?: Persona;
   memoryStore?: StateStore<MemorySnapshot>;
   weatherFetch?: typeof fetch;
+  integrationFetch?: typeof fetch;
+  channelApi?: ChannelApi;
+  obsStatus?: () => Promise<boolean>;
 }) => {
   const { config, client, aiState, language } = options;
   const telemetry = options.telemetry ?? createObservability();
   const baseProvider =
-    options.provider ?? createGeminiProvider(config, { getLanguage: language.get, telemetry });
+    options.provider ??
+    (config.integrations && config.integrations.provider !== "gemini"
+      ? createAdditionalProvider(config, {
+          getLanguage: language.get,
+          telemetry,
+          fetch: options.integrationFetch,
+        })
+      : createGeminiProvider(config, { getLanguage: language.get, telemetry }));
+  const channelApi =
+    options.channelApi ??
+    (config.integrations?.helix
+      ? createChannelApi({
+          ...config.integrations.helix,
+          channel: config.channel,
+          fetch: options.integrationFetch,
+          now: options.now,
+          telemetry,
+        })
+      : undefined);
+  const events = config.integrations?.eventsEnabled
+    ? createChannelEvents({ channel: config.channel, client, telemetry, now: options.now })
+    : undefined;
+  let acceptsMessages = true;
   const queue =
     options.queue ??
     createQuestionQueue({
@@ -75,10 +107,12 @@ export const createApp = (options: {
       mode = value;
     },
   };
-  const memory = createChannelMemory(config.channel, options.memoryStore, options.now, [
-    config.apiKey,
-    config.token,
-  ]);
+  const memory = createChannelMemory(
+    config.channel,
+    options.memoryStore,
+    options.now,
+    configuredSecrets(config),
+  );
   const context = options.context ?? createConversationContext({ now: options.now });
   const startedAt = (options.now ?? Date.now)();
   const tools = createToolRegistry(
@@ -109,7 +143,7 @@ export const createApp = (options: {
         : []),
     ],
     telemetry,
-    { now: options.now, secrets: [config.apiKey, config.token] },
+    { now: options.now, secrets: configuredSecrets(config) },
   );
   const provider = config.toolsEnabled ? createToolProvider(baseProvider, tools) : baseProvider;
   const question = createQuestionHandler({
@@ -134,6 +168,9 @@ export const createApp = (options: {
     now: options.now,
   });
   const commands = new Map<string, CommandHandler>([
+    ["uptime", createUptimeCommand(channelApi)],
+    ["clips", createClipsCommand(channelApi)],
+    ["obs", createObsCommand(options.obsStatus)],
     ["memory", createMemoryCommand(memory, telemetry, context.clearAll)],
     ["mode", createModeCommand(modeStore, telemetry)],
     ["clearcontext", createClearContextCommand(context)],
@@ -150,13 +187,30 @@ export const createApp = (options: {
       "help",
       createHelpCommand(
         config,
-        "Also: !explain <term>; !quiz; !dailyfact; !summarize [text]; !clearcontext. !mode [concise|detailed|educational] (changes: moderators). !memory list [page]; !memory on|off|add|edit|remove (changes: moderators).",
+        "Also: !uptime; !clips; !obs (moderators). !explain <term>; !quiz; !dailyfact; !summarize [text]; !clearcontext. !mode [concise|detailed|educational] (changes: moderators). !memory list [page]; !memory on|off|add|edit|remove (changes: moderators).",
       ),
     ],
     ["about", aboutCommand],
     ["ping", pingCommand],
   ]);
-  const handleMessage = createMessageHandler(client, commands, options.now, telemetry);
+  const dispatch = createMessageHandler(client, commands, options.now, telemetry);
+  /**
+   * Rejects foreign or stopped channel traffic before welcomes and command dispatch.
+   * @param channel Originating IRC channel.
+   * @param tags Server-supplied sender metadata.
+   * @param message Incoming chat text.
+   * @param self Whether this bot sent the message.
+   * @returns Completion of command handling; optional welcomes run independently.
+   */
+  const handleMessage: typeof dispatch = async (channel, tags, message, self) => {
+    if (!acceptsMessages) return;
+    if (channel.replace(/^#/, "").toLowerCase() !== config.channel) return;
+    if (events && !self && tags.username) void events.welcome(tags.username);
+    await dispatch(channel, tags, message, self);
+  };
+  client.onChannelEvent?.((event) => {
+    if (acceptsMessages) void events?.event(event);
+  });
   const connection = createTwitchConnection(client, handleMessage, telemetry);
   let startup: Promise<void> | undefined;
   let shutdownTask: Promise<void> | undefined;
@@ -190,6 +244,7 @@ export const createApp = (options: {
             telemetry,
           );
       } catch (error) {
+        acceptsMessages = false;
         queue.stopAccepting();
         throw error;
       }
@@ -204,6 +259,7 @@ export const createApp = (options: {
    */
   const shutdown = (): Promise<void> => {
     shutdownTask ??= (async () => {
+      acceptsMessages = false;
       telemetry.info("process.shutdown", { outcome: "cancelled" });
       stopHealthReporting?.();
       queue.stopAccepting();
@@ -220,5 +276,32 @@ export const createApp = (options: {
     })();
     return shutdownTask;
   };
-  return { start, shutdown, handleMessage, commands, queue, provider, telemetry };
+  return {
+    start,
+    shutdown,
+    handleMessage,
+    commands,
+    queue,
+    provider,
+    telemetry,
+    memory,
+    context,
+    channelApi,
+    channelEvents: events,
+    snapshot: () => ({
+      channel: config.channel,
+      aiEnabled: aiState.get(),
+      language: configuredSecrets(config).some((secret) => language.get().includes(secret))
+        ? "[redacted]"
+        : language.get(),
+      mode,
+      provider: config.integrations?.provider ?? "gemini",
+      queue: queue.status(),
+      health: telemetry.snapshot().health,
+      memoryEnabled: memory.enabled(),
+      facts: memory
+        .list(config.channel)
+        .map(({ id, text, expiresAt }) => ({ id, text, expiresAt })),
+    }),
+  };
 };

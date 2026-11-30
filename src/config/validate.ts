@@ -1,5 +1,6 @@
 import { isPersona, isResponseMode, type Persona, type ResponseMode } from "../ai/profiles.js";
 import { isValidResponseLanguage } from "../utils/is-valid-response-language/index.js";
+import { loadIntegrations, type IntegrationConfig } from "./integrations.js";
 
 const MAX_TIMER_DELAY_MS = 2_147_483_647;
 const MAX_QUESTION_LENGTH_CHARS = 500;
@@ -7,6 +8,7 @@ const MAX_ANSWER_LENGTH_CHARS = 2_000;
 const MAX_PENDING_QUESTIONS_LIMIT = 100;
 
 export type AppConfig = {
+  integrations?: IntegrationConfig;
   toolsEnabled: boolean;
   weatherEnabled: boolean;
   responseMode: ResponseMode;
@@ -256,7 +258,9 @@ export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
     );
   }
 
+  const integrations = loadIntegrations(environment, channel);
   return {
+    integrations,
     toolsEnabled: (environment.AI_TOOLS_ENABLED?.trim() || "true") === "true",
     weatherEnabled: (environment.AI_WEATHER_ENABLED?.trim() || "false") === "true",
     memoryFile: environment.CHANNEL_MEMORY_FILE?.trim() || ".data/channel-memory.json",
@@ -297,7 +301,14 @@ export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
     username,
     token,
     channel,
-    apiKey: requireEnv("GEMINI_API_KEY", environment),
+    apiKey: requireEnv(
+      integrations.provider === "openai"
+        ? "OPENAI_API_KEY"
+        : integrations.provider === "anthropic"
+          ? "ANTHROPIC_API_KEY"
+          : "GEMINI_API_KEY",
+      environment,
+    ),
     model,
     language,
     geminiTimeoutMs,
