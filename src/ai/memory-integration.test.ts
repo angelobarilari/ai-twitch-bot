@@ -40,7 +40,10 @@ test("facts are opt-in untrusted reference data and every mutation invalidates p
   assert.deepEqual(options.history, []);
   const body = buildGeminiBody("schedule", "auto", 200, false, [], options);
   assert.ok(!body.systemInstruction.parts[0]!.text.includes("Stream starts Monday"));
-  assert.match(body.contents.at(-1)!.parts.at(-1)!.text, /Untrusted channel reference facts/);
+  assert.match(
+    String(body.contents.at(-1)!.parts.at(-1)!.text),
+    /Untrusted channel reference facts/,
+  );
   await send("!memory edit schedule 1 Stream starts Tuesday", admin);
   await send("!question schedule");
   assert.deepEqual(provider.calls.at(-1)!.options!.facts, ["Stream starts Tuesday"]);

@@ -1,3 +1,7 @@
+import { createToolProvider } from "./ai/tool-provider.js";
+import { createToolRegistry } from "./tools/registry.js";
+import { createLocalTools } from "./tools/local.js";
+import { createWeatherTool } from "./tools/weather.js";
 import { createChannelMemory, type MemorySnapshot } from "./ai/channel-memory.js";
 import { createMemoryCommand } from "./commands/memory/index.js";
 import { createExplainCommand } from "./commands/explain/index.js";
@@ -49,10 +53,11 @@ export const createApp = (options: {
   context?: ConversationContext;
   persona?: Persona;
   memoryStore?: StateStore<MemorySnapshot>;
+  weatherFetch?: typeof fetch;
 }) => {
   const { config, client, aiState, language } = options;
   const telemetry = options.telemetry ?? createObservability();
-  const provider =
+  const baseProvider =
     options.provider ?? createGeminiProvider(config, { getLanguage: language.get, telemetry });
   const queue =
     options.queue ??
@@ -75,6 +80,38 @@ export const createApp = (options: {
     config.token,
   ]);
   const context = options.context ?? createConversationContext({ now: options.now });
+  const startedAt = (options.now ?? Date.now)();
+  const tools = createToolRegistry(
+    [
+      ...createLocalTools({
+        now: options.now,
+        commands: () => [...commands.keys()],
+        status: () => {
+          const { health } = telemetry.snapshot();
+          const status = queue.status();
+          return {
+            aiEnabled: aiState.get(),
+            twitch: health.twitch,
+            gemini: health.gemini,
+            aiState: health.aiState,
+            language: health.language,
+            queueActive: status.active,
+            queueWaiting: status.waiting,
+            uptimeSeconds: Math.max(
+              0,
+              Math.floor(((options.now ?? Date.now)() - startedAt) / 1000),
+            ),
+          };
+        },
+      }),
+      ...(config.weatherEnabled
+        ? [createWeatherTool({ fetch: options.weatherFetch, now: options.now, telemetry })]
+        : []),
+    ],
+    telemetry,
+    { now: options.now, secrets: [config.apiKey, config.token] },
+  );
+  const provider = config.toolsEnabled ? createToolProvider(baseProvider, tools) : baseProvider;
   const question = createQuestionHandler({
     context,
     generation: (channel) => {

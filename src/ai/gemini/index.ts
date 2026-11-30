@@ -1,8 +1,8 @@
 import { observability, type Observability } from "../../observability/index.js";
 import type { AppConfig } from "../../config/validate.js";
-import type { AiProvider, AskOptions } from "../types.js";
+import type { AiProvider, AiGeneration, AskOptions } from "../types.js";
 import { buildGeminiBody } from "./prompt.js";
-import { parseGeminiResponse } from "./response.js";
+import { parseGeminiTurn } from "./response.js";
 
 type GeminiRequestOutcome =
   | "cancelled"
@@ -62,7 +62,7 @@ const waitForRetry = (delayMs: number, signal?: AbortSignal): Promise<boolean> =
  *
  * @param config Validated provider settings supplied by the application.
  * @param options Optional fetch implementation and timeout duration.
- * @returns An AI provider whose ask operation returns generated text or a categorized null result.
+ * @returns Provider with a text-only ask operation and validated structured generation.
  * @throws If timeout or retry options exceed supported operational limits.
  */
 export const createGeminiProvider = (
@@ -109,130 +109,137 @@ export const createGeminiProvider = (
    *
    * @param question Question text to send to Gemini.
    * @param requestOptions Optional cancellation signal.
-   * @returns The generated answer, or null when the request fails or has no usable answer.
+   * @returns A validated generation with text or bounded native calls, or null on failure.
    */
-  return {
-    ask: async (
-      question: string,
-      requestOptions: GeminiRequestOptions = {},
-    ): Promise<string | null> => {
-      const language = options.language ?? options.getLanguage?.() ?? config.language;
-      const startedAt = performance.now();
-      let outcome: GeminiRequestOutcome = "network_error";
-      let status: number | undefined;
-      let attempt = 0;
+  const generate = async (
+    question: string,
+    requestOptions: GeminiRequestOptions = {},
+  ): Promise<AiGeneration | null> => {
+    const language = options.language ?? options.getLanguage?.() ?? config.language;
+    const startedAt = performance.now();
+    let outcome: GeminiRequestOutcome = "network_error";
+    let status: number | undefined;
+    let attempt = 0;
 
-      try {
-        const request = options.fetch ?? fetch;
-        while (attempt <= maxRetries) {
-          const controller = new AbortController();
-          /**
-           * Propagates the caller's cancellation to the active HTTP request.
-           *
-           * @returns Nothing.
-           */
-          const abortForCaller = (): void => controller.abort();
-          if (requestOptions.signal?.aborted) controller.abort();
-          else requestOptions.signal?.addEventListener("abort", abortForCaller, { once: true });
-          const timer = setTimeout(() => controller.abort(), timeoutMs);
-          let retry = false;
+    try {
+      const request = options.fetch ?? fetch;
+      while (attempt <= maxRetries) {
+        const controller = new AbortController();
+        /**
+         * Propagates the caller's cancellation to the active HTTP request.
+         *
+         * @returns Nothing.
+         */
+        const abortForCaller = (): void => controller.abort();
+        if (requestOptions.signal?.aborted) controller.abort();
+        else requestOptions.signal?.addEventListener("abort", abortForCaller, { once: true });
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        let retry = false;
 
-          try {
-            const response = await request(
-              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`,
-              {
-                method: "POST",
-                headers: {
-                  "content-type": "application/json",
-                  "x-goog-api-key": config.apiKey,
-                },
-                signal: controller.signal,
-                body: JSON.stringify(
-                  buildGeminiBody(
-                    question,
-                    language,
-                    Math.min(
-                      config.maxAnswerLength,
-                      requestOptions.maxAnswerLength ?? config.maxAnswerLength,
-                    ),
-                    requestOptions.concise,
-                    requestOptions.history,
-                    requestOptions,
-                  ),
-                ),
+        try {
+          const response = await request(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model)}:generateContent`,
+            {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                "x-goog-api-key": config.apiKey,
               },
-            );
+              signal: controller.signal,
+              body: JSON.stringify(
+                buildGeminiBody(
+                  question,
+                  language,
+                  Math.min(
+                    config.maxAnswerLength,
+                    requestOptions.maxAnswerLength ?? config.maxAnswerLength,
+                  ),
+                  requestOptions.concise,
+                  requestOptions.history,
+                  requestOptions,
+                ),
+              ),
+            },
+          );
 
-            if (!response.ok) {
-              outcome = "http_error";
-              status = response.status;
-              retry = isRetryableStatus(response.status) && attempt < maxRetries;
-              if (!retry) return null;
-            } else {
-              status = response.status;
-              let data: unknown;
-              try {
-                data = await response.json();
-              } catch (error) {
-                if (error instanceof SyntaxError) {
-                  outcome = "invalid_response";
-                  return null;
-                }
-                throw error;
+          if (!response.ok) {
+            outcome = "http_error";
+            status = response.status;
+            retry = isRetryableStatus(response.status) && attempt < maxRetries;
+            if (!retry) return null;
+          } else {
+            status = response.status;
+            let data: unknown;
+            try {
+              data = await response.json();
+            } catch (error) {
+              if (error instanceof SyntaxError) {
+                outcome = "invalid_response";
+                return null;
               }
-
-              const parsed = parseGeminiResponse(data);
-              outcome = parsed.outcome;
-              return parsed.answer;
-            }
-          } catch (error) {
-            if (requestOptions.signal?.aborted) {
-              outcome = "cancelled";
-              return null;
+              throw error;
             }
 
-            if (
-              controller.signal.aborted ||
-              (error instanceof Error && error.name === "AbortError")
-            ) {
-              outcome = "timeout";
-              retry = attempt < maxRetries;
-            } else if (error instanceof TypeError) {
-              outcome = "network_error";
-              retry = attempt < maxRetries;
-            } else {
-              outcome = "network_error";
-              return null;
-            }
-          } finally {
-            clearTimeout(timer);
-            requestOptions.signal?.removeEventListener("abort", abortForCaller);
+            const parsed = parseGeminiTurn(data);
+            outcome = parsed.outcome;
+            return parsed.outcome === "success"
+              ? { answer: parsed.answer, calls: parsed.calls, content: parsed.content }
+              : null;
+          }
+        } catch (error) {
+          if (requestOptions.signal?.aborted) {
+            outcome = "cancelled";
+            return null;
           }
 
-          if (retry) {
-            const delayMs = retryBaseDelayMs * 2 ** attempt;
-            const canRetry = await waitForRetry(delayMs, requestOptions.signal);
-            if (!canRetry) {
-              outcome = "cancelled";
-              return null;
-            }
+          if (
+            controller.signal.aborted ||
+            (error instanceof Error && error.name === "AbortError")
+          ) {
+            outcome = "timeout";
+            retry = attempt < maxRetries;
+          } else if (error instanceof TypeError) {
+            outcome = "network_error";
+            retry = attempt < maxRetries;
+          } else {
+            outcome = "network_error";
+            return null;
           }
-          attempt += 1;
+        } finally {
+          clearTimeout(timer);
+          requestOptions.signal?.removeEventListener("abort", abortForCaller);
         }
 
-        return null;
-      } finally {
-        telemetry.increment(`gemini.${outcome}`);
-        telemetry.observe("gemini.durationMs", performance.now() - startedAt);
-        if (outcome !== "cancelled")
-          telemetry.setHealth("gemini", outcome === "success" ? "ready" : "degraded");
-        telemetry.log(outcome === "success" ? "info" : "error", "gemini.request", {
-          outcome,
-          attempts: attempt + 1,
-          durationMs: Math.round(performance.now() - startedAt),
-          ...(status === undefined ? {} : { status }),
-        });
+        if (retry) {
+          const delayMs = retryBaseDelayMs * 2 ** attempt;
+          const canRetry = await waitForRetry(delayMs, requestOptions.signal);
+          if (!canRetry) {
+            outcome = "cancelled";
+            return null;
+          }
+        }
+        attempt += 1;
       }
+
+      return null;
+    } finally {
+      telemetry.increment(`gemini.${outcome}`);
+      telemetry.observe("gemini.durationMs", performance.now() - startedAt);
+      if (outcome !== "cancelled")
+        telemetry.setHealth("gemini", outcome === "success" ? "ready" : "degraded");
+      telemetry.log(outcome === "success" ? "info" : "error", "gemini.request", {
+        outcome,
+        attempts: attempt + 1,
+        durationMs: Math.round(performance.now() - startedAt),
+        ...(status === undefined ? {} : { status }),
+      });
+    }
+  };
+  return {
+    generate,
+    ask: async (question, requestOptions) => {
+      const result = await generate(question, requestOptions);
+      return result && !result.calls.length ? result.answer : null;
     },
   };
 };

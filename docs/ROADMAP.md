@@ -8,7 +8,7 @@ Cada fase deve ser concluída antes da seguinte. Não avançar para novas funcio
 
 O projeto já possui:
 
-- Fase 1 integrada na [PR #11](https://github.com/angelobarilari/ai-twitch-bot/pull/11); Fase 2 integrada na [PR #13](https://github.com/angelobarilari/ai-twitch-bot/pull/13); Fase 3 integrada na [PR #14](https://github.com/angelobarilari/ai-twitch-bot/pull/14); Fase 4 integrada na [PR #15](https://github.com/angelobarilari/ai-twitch-bot/pull/15); Fase 5 implementada e validada nesta branch, aguardando revisão e integração;
+- Fases 1 a 4 integradas nas PRs #11, #13, #14 e #15; Fase 5 integrada na [PR #16](https://github.com/angelobarilari/ai-twitch-bot/pull/16); Fase 6 implementada e validada nesta branch, aguardando revisão e integração;
 - conexão com Twitch usando `tmi.js`;
 - comandos modulares;
 - integração com Gemini;
@@ -342,7 +342,7 @@ Os contratos e as fábricas da aplicação não iniciam conexão, leem `.env` ou
 
 **Prioridade:** média.
 
-**Status:** implementada e validada na branch `feature/phase-5-engagement`, com entregas incrementais e cobertura mínima de 90%. A suíte passou em 152 testes, incluindo isolamento, TTL, invalidação de contexto, modos/perfis, comandos educativos, autorização, auditoria e persistência da memória. Consulte [FEATURES.md](./FEATURES.md).
+**Status:** implementada, validada em Windows/Linux e integrada na [PR #16](https://github.com/angelobarilari/ai-twitch-bot/pull/16), preservando a cobertura mínima de 90%. Consulte [FEATURES.md](./FEATURES.md).
 
 ## Entregaveis iniciais
 
@@ -400,25 +400,26 @@ Os contratos e as fábricas da aplicação não iniciam conexão, leem `.env` ou
 
 **Prioridade:** baixa até as fases anteriores estarem concluídas.
 
+**Status:** implementada na branch `feature/phase-6-controlled-tools`, com incrementos validados, 173 testes e cobertura mínima de 90% nas quatro métricas. Consulte [TOOLS.md](./TOOLS.md).
+
 ## Entregaveis
 
-- [ ] Criar allowlist de ferramentas disponíveis.
-- [ ] Permitir consulta de horário.
-- [ ] Permitir consulta da lista de comandos.
-- [ ] Permitir consulta do status do bot.
-- [ ] Permitir consulta de APIs públicas aprovadas.
-- [ ] Validar parâmetros antes de executar qualquer ferramenta.
-- [ ] Nunca executar shell arbitrário.
-- [ ] Nunca permitir acesso direto ao sistema de arquivos.
-- [ ] Limitar quantidade de chamadas por ferramenta.
+- [x] Criar allowlist de ferramentas disponíveis.
+- [x] Permitir consulta de horário.
+- [x] Permitir consulta da lista de comandos.
+- [x] Permitir consulta do status do bot.
+- [x] Permitir consulta de APIs públicas aprovadas.
+- [x] Validar parâmetros antes de executar qualquer ferramenta.
+- [x] Nunca executar shell arbitrário.
+- [x] Nunca permitir acesso direto ao sistema de arquivos.
+- [x] Limitar quantidade de chamadas por ferramenta.
 
-Exemplos futuros de ferramentas:
+Ferramentas implementadas:
 
-- horário atual;
-- uptime;
-- estado da IA;
-- documentação interna do bot;
-- dados públicos de uma API permitida.
+- `current_time`: horário e data em fusos permitidos;
+- `bot_commands`: nomes dos comandos disponíveis;
+- `bot_status`: estado da IA, saúde dos componentes, fila e uptime;
+- `current_weather`: dados públicos do Open-Meteo para cidades permitidas, com opt-in explícito do operador.
 
 ## Criterios de conclusao
 
@@ -530,6 +531,6 @@ Exemplos futuros de ferramentas:
 
 # Próxima entrega recomendada
 
-Revisar e integrar a Fase 5. A entrega inclui contexto curto por usuário, modos de resposta, perfis fixos de personalidade, comandos educativos e memória opt-in do canal com TTL, autoria e limites. A fila e as proteções anteriores permanecem compartilhadas entre todos os comandos de IA. Não iniciar a Fase 6 antes da validação e integração da Fase 5.
+Revisar e integrar a Fase 6. A entrega acrescenta ferramentas de leitura via function calling nativo, allowlist, schemas fechados, limites por pergunta/ferramenta, timeouts e consulta opcional a uma API pública fixa. Não iniciar a Fase 7 antes da validação e integração da Fase 6.
 
 As orientações de operação e recuperação de persistência estão no [README.md](../README.md#operating-and-troubleshooting).
