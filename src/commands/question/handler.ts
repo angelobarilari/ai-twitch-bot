@@ -2,6 +2,7 @@ import type { AskOptions } from "../../ai/types.js";
 import type { ConversationContext } from "../../ai/context.js";
 import { conversationKey } from "../shared/conversation-key.js";
 import type { AppConfig } from "../../config/validate.js";
+import { configuredSecrets } from "../../config/secrets.js";
 import type { AiProvider } from "../../ai/types.js";
 import type { StateStore } from "../../stores/types.js";
 import type { Observability } from "../../observability/index.js";
@@ -118,7 +119,7 @@ export const createQuestionHandler = (options: {
       return;
     }
 
-    if (!isSafeChatText(question, [config.apiKey, config.token])) {
+    if (!isSafeChatText(question, configuredSecrets(config))) {
       abuseLimiter.penalize(userKey);
       await reply("I cannot process that type of question.");
       return;

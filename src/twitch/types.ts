@@ -1,10 +1,12 @@
 import type { MessageHandler } from "../types/commands.js";
+import type { ChannelEvent } from "../integrations/channel-events.js";
 
 export type ChatTransport = {
   say: (channel: string, message: string) => Promise<unknown>;
 };
 
 export type TwitchClient = ChatTransport & {
+  onChannelEvent?: (listener: (event: ChannelEvent) => void) => void;
   connect: () => Promise<unknown>;
   disconnect: () => Promise<unknown>;
   onConnected: (listener: () => void) => void;

@@ -5,6 +5,7 @@ import type { QuestionOutcome } from "../queue/question-queue.js";
 import { normalizeChatText } from "../safety/normalize-chat-text/index.js";
 import { isSafeChatText } from "../safety/is-safe-chat-text/index.js";
 import { splitForTwitch } from "../utils/split-for-twitch/index.js";
+import { configuredSecrets } from "../config/secrets.js";
 
 /**
  * Binds provider-independent answer validation and chat delivery.
@@ -15,7 +16,7 @@ import { splitForTwitch } from "../utils/split-for-twitch/index.js";
  */
 export const createAnswerHandler = (
   provider: AiProvider,
-  config: Pick<AppConfig, "apiKey" | "token" | "maxAnswerLength">,
+  config: Pick<AppConfig, "apiKey" | "token" | "maxAnswerLength" | "integrations">,
   observability: Observability,
 ) => {
   /**
@@ -44,7 +45,7 @@ export const createAnswerHandler = (
       const generated = await ask(question, { ...requestOptions, signal });
       let answer = normalizeChatText(generated ?? "");
       if (signal.aborted) return "cancelled";
-      if (!answer || !isSafeChatText(answer, [config.apiKey, config.token])) {
+      if (!answer || !isSafeChatText(answer, configuredSecrets(config))) {
         await reply("The AI could not generate a safe answer for that question.");
         return generated === null ? "error" : "unsafe";
       }
@@ -56,7 +57,7 @@ export const createAnswerHandler = (
         if (signal.aborted) return "cancelled";
       }
 
-      if (!answer || !isSafeChatText(answer, [config.apiKey, config.token])) {
+      if (!answer || !isSafeChatText(answer, configuredSecrets(config))) {
         await reply("The AI could not generate a safe answer for that question.");
         return "unsafe";
       }

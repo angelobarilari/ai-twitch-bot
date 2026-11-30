@@ -1,6 +1,6 @@
 # AI Twitch Bot
 
-A small, modular Twitch chat bot that answers questions in chat using the Gemini API. The project keeps Twitch client setup, command handling, config validation, and AI integration separated so it can grow without becoming a monolithic entry point.
+A modular Twitch chat bot that answers questions using Gemini, OpenAI or Anthropic, with isolated channel state and optional local integrations.
 
 ## Overview
 
@@ -19,6 +19,8 @@ The default Gemini provider is created from configuration and the injected langu
 Shared fakes in `src/test-support/fakes.ts` provide in-memory stores with write-failure controls, a provider with concurrency counters, deferred promises, a Twitch transport with connection/reply controls, and explicit validated test configuration. Integration tests exercise two independent applications, provider/store replacement, serial work, reply failures, shutdown draining, and startup failures without real network calls or local credentials.
 
 ## Features
+
+Phase 7 adds optional first-message welcomes and channel events, EventSub online/offline announcements, `!uptime` and `!clips`, a token-protected local dashboard with memory moderation, read-only OBS status via `!obs`, isolated multi-channel operation, and OpenAI/Anthropic text providers. See [integrations and local dashboard](./docs/INTEGRATIONS.md) for setup, limits and supported behavior. All external integrations and the dashboard default off; Gemini remains the default AI provider.
 
 Phase 6 adds native AI function calling for allowlisted read-only time, command-list, and operational-status tools, plus an explicitly enabled Open-Meteo lookup for fixed cities. Tools share the question queue, cancellation, and safety limits. See [controlled tools](./docs/TOOLS.md) for usage, quotas, opt-in, and protocol details.
 
@@ -42,7 +44,7 @@ Phase 6 adds native AI function calling for allowlisted read-only time, command-
 
 The bot supports a complete Twitch chat flow: viewers can ask questions, check whether AI responses are enabled, and set the channel-wide response language; moderators can control the AI and inspect or clear the queue. Failed Gemini requests and Twitch replies are logged and handled so subsequent queued questions can continue. Gemini request logs include outcome, duration, and HTTP status without exposing sensitive request content.
 
-Phases 1, 2, and 3 were merged in [PR #11](https://github.com/angelobarilari/ai-twitch-bot/pull/11), [PR #13](https://github.com/angelobarilari/ai-twitch-bot/pull/13), and [PR #14](https://github.com/angelobarilari/ai-twitch-bot/pull/14). Phase 4 architecture work was merged in [PR #15](https://github.com/angelobarilari/ai-twitch-bot/pull/15). Phase 5 was merged in [PR #16](https://github.com/angelobarilari/ai-twitch-bot/pull/16). Phase 6 controlled tools are implemented on this branch and await review and integration. See [ROADMAP.md](./docs/ROADMAP.md) for delivery status and [SECURITY.md](./docs/SECURITY.md) for trust boundaries, abuse limits, and credential operations.
+Phases 1, 2, and 3 were merged in [PR #11](https://github.com/angelobarilari/ai-twitch-bot/pull/11), [PR #13](https://github.com/angelobarilari/ai-twitch-bot/pull/13), and [PR #14](https://github.com/angelobarilari/ai-twitch-bot/pull/14). Phase 4 architecture work was merged in [PR #15](https://github.com/angelobarilari/ai-twitch-bot/pull/15). Phase 5 was merged in [PR #16](https://github.com/angelobarilari/ai-twitch-bot/pull/16). Phase 6 controlled tools are integrated into main. Phase 7 is implemented on `feature/phase-7-integrations`, pending review and integration. See [ROADMAP.md](./docs/ROADMAP.md) for delivery status and [SECURITY.md](./docs/SECURITY.md) for trust boundaries, abuse limits, and credential operations.
 
 ## Tech Stack
 
@@ -58,6 +60,9 @@ Phases 1, 2, and 3 were merged in [PR #11](https://github.com/angelobarilari/ai-
 src/
   index.ts                 # Process boundary: dotenv/config, real stores and transport, signals
   app.ts                   # Isolated application composition and lifecycle
+  runtime.ts               # Per-channel composition and optional shared integrations
+  integrations/            # Bounded Helix, EventSub, channel events and read-only OBS
+  dashboard/               # Authenticated loopback server and browser interface
   config.ts                # Existing runtime configuration adapter
   config/validate.ts       # Pure validator accepting explicit environment values
   ai/
@@ -99,7 +104,7 @@ The command folders are `about`, `ai`, `help`, `language`, `ping`, `question`, `
 
 - Twitch bot account
 - Twitch user OAuth token for the bot account with only `chat:read` and `chat:edit` IRC scopes
-- Gemini API key from Google AI Studio
+- Gemini API key from Google AI Studio, or an OpenAI/Anthropic key with the corresponding `AI_PROVIDER` configuration
 - Node.js 20 or newer
 
 ## Setup

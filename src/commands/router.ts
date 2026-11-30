@@ -9,9 +9,15 @@ import { pingCommand } from "./ping/index.js";
 import { queueCommand } from "./queue/index.js";
 import { questionCommand } from "./question/index.js";
 import { statusCommand } from "./status/index.js";
+import { createUptimeCommand } from "./uptime/index.js";
+import { createClipsCommand } from "./clips/index.js";
+import { createObsCommand } from "./obs/index.js";
 export { parseCommand } from "../twitch/message-handler.js";
 export type { MessageHandler, ParsedCommand } from "../types/commands.js";
 const commands = new Map<string, CommandHandler>([
+  ["uptime", createUptimeCommand()],
+  ["clips", createClipsCommand()],
+  ["obs", createObsCommand()],
   ["ai", aiCommand],
   ["about", aboutCommand],
   ["help", helpCommand],

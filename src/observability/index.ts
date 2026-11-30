@@ -24,6 +24,9 @@ export type Metadata = {
 };
 
 const commands = new Set([
+  "uptime",
+  "clips",
+  "obs",
   "ai",
   "about",
   "help",
@@ -61,6 +64,8 @@ const outcomes = new Set([
 ]);
 
 const events = new Set([
+  "integration.http",
+  "integration.state",
   "gemini.request",
   "question.completed",
   "question.queued",
@@ -153,6 +158,12 @@ export const createObservability = (sink?: (level: LogLevel, line: string) => vo
         "cancelled",
         "execution_failed",
         "invalid_result",
+        "dashboard",
+        "eventsub",
+        "obs",
+        "channel_events",
+        "helix",
+        "ai_provider",
       ].includes(metadata.reason)
     )
       safe.reason = metadata.reason;

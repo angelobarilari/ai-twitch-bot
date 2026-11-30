@@ -16,7 +16,7 @@ test("mode budgets reach providers, trigger concise retry, and are enforced befo
   );
   const twitch = createFakeTwitch();
   const app = createApp({
-    config: createTestConfig(),
+    config: { ...createTestConfig(), channel: "channel" },
     client: twitch.client,
     aiState: createMemoryStore(true),
     language: createMemoryStore("auto"),

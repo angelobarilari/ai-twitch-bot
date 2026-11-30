@@ -15,7 +15,7 @@ test("educational tasks use trusted instructions and the same question limits an
   const fake = createFakeProvider();
   const twitch = createFakeTwitch();
   const app = createApp({
-    config: createTestConfig(),
+    config: { ...createTestConfig(), channel: "channel" },
     client: twitch.client,
     aiState: createMemoryStore(true),
     language: createMemoryStore("auto"),

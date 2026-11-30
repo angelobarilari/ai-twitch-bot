@@ -11,6 +11,15 @@ import { createTwitchClientOptions } from "./client-options.js";
 export const createTwitchClient = (config: AppConfig): TwitchClient => {
   const client = new tmi.Client(createTwitchClientOptions(config));
   return {
+    onChannelEvent: (listener) => {
+      client.on("raided", (channel, username) => listener({ channel, username, type: "raid" }));
+      client.on("subscription", (channel, username) =>
+        listener({ channel, username, type: "subscription" }),
+      );
+      client.on("resub", (channel, username) =>
+        listener({ channel, username, type: "subscription" }),
+      );
+    },
     connect: () => client.connect(),
     disconnect: () => client.disconnect(),
     say: (channel, message) => client.say(channel, message),
