@@ -7,6 +7,8 @@ const MAX_ANSWER_LENGTH_CHARS = 2_000;
 const MAX_PENDING_QUESTIONS_LIMIT = 100;
 
 export type AppConfig = {
+  toolsEnabled: boolean;
+  weatherEnabled: boolean;
   responseMode: ResponseMode;
   persona: Persona;
   personaFile?: string;
@@ -155,6 +157,11 @@ const parseCooldownMilliseconds = (
  * @throws If required variables or setting values are invalid.
  */
 export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
+  for (const key of ["AI_TOOLS_ENABLED", "AI_WEATHER_ENABLED"]) {
+    const value = environment[key]?.trim();
+    if (value && value !== "true" && value !== "false")
+      throw new Error(`${key} must be true or false.`);
+  }
   const responseMode = environment.AI_RESPONSE_MODE?.trim() || "concise";
   const persona = environment.BOT_PERSONA?.trim() || "assistant";
   if (!isResponseMode(responseMode))
@@ -250,6 +257,8 @@ export const loadConfig = (environment: NodeJS.ProcessEnv): AppConfig => {
   }
 
   return {
+    toolsEnabled: (environment.AI_TOOLS_ENABLED?.trim() || "true") === "true",
+    weatherEnabled: (environment.AI_WEATHER_ENABLED?.trim() || "false") === "true",
     memoryFile: environment.CHANNEL_MEMORY_FILE?.trim() || ".data/channel-memory.json",
     responseMode,
     persona,

@@ -78,6 +78,7 @@ const events = new Set([
   "settings.mode.changed",
   "memory.changed",
   "tool.completed",
+  "tool.http",
 ]);
 
 /**
