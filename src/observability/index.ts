@@ -5,6 +5,7 @@ export type Metadata = {
   actorId?: string;
   action?: string;
   command?: string;
+  tool?: string;
   durationMs?: number;
   status?: number;
   attempts?: number;
@@ -76,6 +77,7 @@ const events = new Set([
   "settings.language.changed",
   "settings.mode.changed",
   "memory.changed",
+  "tool.completed",
 ]);
 
 /**
@@ -132,6 +134,11 @@ export const createObservability = (sink?: (level: LogLevel, line: string) => vo
       if (typeof value === "number" && Number.isFinite(value) && value >= 0) safe[key] = value;
     }
     if (metadata.outcome && outcomes.has(metadata.outcome)) safe.outcome = metadata.outcome;
+    if (
+      metadata.tool &&
+      ["current_time", "bot_commands", "bot_status", "current_weather"].includes(metadata.tool)
+    )
+      safe.tool = metadata.tool;
     if (metadata.command && commands.has(metadata.command)) safe.command = metadata.command;
     if (metadata.actorId && /^[1-9]\d{0,19}$/.test(metadata.actorId))
       safe.actorId = metadata.actorId;

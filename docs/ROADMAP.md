@@ -400,6 +400,8 @@ Os contratos e as fábricas da aplicação não iniciam conexão, leem `.env` ou
 
 **Prioridade:** baixa até as fases anteriores estarem concluídas.
 
+**Status:** em implementação na branch `feature/phase-6-controlled-tools`, com incrementos validados e cobertura mínima de 90%. Consulte [TOOLS.md](./TOOLS.md).
+
 ## Entregaveis
 
 - [ ] Criar allowlist de ferramentas disponíveis.
