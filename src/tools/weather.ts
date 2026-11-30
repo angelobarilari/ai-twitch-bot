@@ -18,13 +18,18 @@ export const readWeatherJson = async (
   response: Response,
   signal: AbortSignal,
 ): Promise<unknown> => {
+  const length = Number(response.headers.get("content-length") ?? "0");
+  const type = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
   if (
-    !response.headers.get("content-type")?.toLowerCase().startsWith("application/json") ||
+    type !== "application/json" ||
     !response.body ||
-    !Number.isFinite(Number(response.headers.get("content-length") ?? "0")) ||
-    Number(response.headers.get("content-length") ?? "0") > 16384
-  )
+    !Number.isSafeInteger(length) ||
+    length < 0 ||
+    length > 16384
+  ) {
+    await response.body?.cancel().catch(() => {});
     throw new Error("Invalid approved API response headers.");
+  }
   const reader = response.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let size = 0;

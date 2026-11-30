@@ -35,12 +35,13 @@ export const createAnswerHandler = (
     requestOptions: AskOptions = {},
     onDelivered?: (answer: string) => void,
   ): Promise<QuestionOutcome> => {
+    const ask = provider.begin?.() ?? provider.ask;
     const limit = Math.min(
       config.maxAnswerLength,
       requestOptions.maxAnswerLength ?? config.maxAnswerLength,
     );
     try {
-      const generated = await provider.ask(question, { ...requestOptions, signal });
+      const generated = await ask(question, { ...requestOptions, signal });
       let answer = normalizeChatText(generated ?? "");
       if (signal.aborted) return "cancelled";
       if (!answer || !isSafeChatText(answer, [config.apiKey, config.token])) {
@@ -50,7 +51,7 @@ export const createAnswerHandler = (
 
       if (Array.from(answer).length > limit) {
         answer = normalizeChatText(
-          (await provider.ask(question, { ...requestOptions, signal, concise: true })) ?? "",
+          (await ask(question, { ...requestOptions, signal, concise: true })) ?? "",
         );
         if (signal.aborted) return "cancelled";
       }

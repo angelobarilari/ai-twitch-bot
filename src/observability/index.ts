@@ -6,6 +6,7 @@ export type Metadata = {
   action?: string;
   command?: string;
   tool?: string;
+  reason?: string;
   durationMs?: number;
   status?: number;
   attempts?: number;
@@ -141,6 +142,20 @@ export const createObservability = (sink?: (level: LogLevel, line: string) => vo
     )
       safe.tool = metadata.tool;
     if (metadata.command && commands.has(metadata.command)) safe.command = metadata.command;
+    if (
+      metadata.reason &&
+      [
+        "not_allowed",
+        "invalid_arguments",
+        "budget_exceeded",
+        "rate_limited",
+        "timeout",
+        "cancelled",
+        "execution_failed",
+        "invalid_result",
+      ].includes(metadata.reason)
+    )
+      safe.reason = metadata.reason;
     if (metadata.actorId && /^[1-9]\d{0,19}$/.test(metadata.actorId))
       safe.actorId = metadata.actorId;
     if (metadata.action && ["on", "off", "add", "edit", "remove"].includes(metadata.action))

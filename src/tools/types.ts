@@ -24,6 +24,18 @@ export type Tool = ToolDefinition & {
   run: (args: Readonly<Record<string, string>>, signal: AbortSignal) => Promise<ToolData>;
 };
 export type ToolCall = { name: string; args: unknown; id?: string };
+export type ProtocolPart = {
+  text?: string;
+  thought?: boolean;
+  thoughtSignature?: string;
+  functionCall?: ToolCall;
+  functionResponse?: { name: string; id?: string; response: ToolResult };
+};
+export type ModelContent = { role: "model"; parts: readonly ProtocolPart[] };
+export type ToolExchange = {
+  content: ModelContent;
+  responses: readonly { call: ToolCall; result: ToolResult }[];
+};
 export type ToolSession = {
   execute: (name: string, args: unknown, signal?: AbortSignal) => Promise<ToolResult>;
 };

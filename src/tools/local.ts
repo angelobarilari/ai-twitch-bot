@@ -36,7 +36,8 @@ export const createLocalTools = (options: {
   },
   {
     name: "bot_commands",
-    description: "Read the bot's registered command names, not user messages or configuration.",
+    description:
+      "Read the bot's registered command names, not user messages or configuration. List names only, without administrative command syntax.",
     parameters: { type: "OBJECT", properties: {}, required: [] },
     run: async () => ({ commands: [...options.commands()].sort() }),
   },

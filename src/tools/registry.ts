@@ -171,6 +171,7 @@ export const createToolRegistry = (
             telemetry.observe("tools.durationMs", performance.now() - started);
             telemetry.log(result.ok ? "info" : "warn", "tool.completed", {
               tool: tool?.name,
+              reason: result.ok ? undefined : result.error,
               outcome,
               durationMs: performance.now() - started,
             });
