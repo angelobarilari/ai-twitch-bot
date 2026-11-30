@@ -4,21 +4,21 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CommandContext } from "../../types/commands.js";
-import { withTestEnvironment } from "../../test-support/with-test-environment.js";
-import { observability } from "../../services/observability.js";
+import { withTestEnvironment } from "../../test-support/with-test-environment/with-test-environment.js";
+import { observability } from "../../services/observability/observability.js";
 
-let config: typeof import("../../config.js").config;
+let config: typeof import("../../config/config.js").config;
 let createQuestionCommand: typeof import("./index.js").createQuestionCommand;
-let setAiEnabled: typeof import("../shared/ai-state.js").setAiEnabled;
+let setAiEnabled: typeof import("../shared/ai-state/ai-state.js").setAiEnabled;
 let stateDirectory: string;
 
 before(async () => {
   stateDirectory = mkdtempSync(join(tmpdir(), "ai-twitch-question-test-"));
 
   await withTestEnvironment({ AI_STATE_FILE: join(stateDirectory, "ai-state.json") }, async () => {
-    ({ config } = await import("../../config.js"));
+    ({ config } = await import("../../config/config.js"));
     ({ createQuestionCommand } = await import("./index.js"));
-    ({ setAiEnabled } = await import("../shared/ai-state.js"));
+    ({ setAiEnabled } = await import("../shared/ai-state/ai-state.js"));
   });
 
   setAiEnabled(true);

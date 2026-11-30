@@ -8,7 +8,7 @@ This project connects to Twitch chat, listens for commands such as `!ping` and `
 
 ## Application composition
 
-Importing `src/app.ts` or the domain factories does not load dotenv, read state files, connect to Twitch, or call the provider. `createApp` accepts validated configuration, a `TwitchClient`, an AI-switch `StateStore<boolean>`, and a language `StateStore<string>`. It can also receive an `AiProvider`, `QuestionQueue`, clock, and isolated telemetry instance. Calling `start()` connects once and starts health reporting; `shutdown()` stops admission, clears waiting work, drains the active item, stops reporting, and disconnects once. Connection and shutdown failures reject their promises; only the process entrypoint sets the exit code.
+Importing `src/app/app.ts` or the domain factories does not load dotenv, read state files, connect to Twitch, or call the provider. `createApp` accepts validated configuration, a `TwitchClient`, an AI-switch `StateStore<boolean>`, and a language `StateStore<string>`. It can also receive an `AiProvider`, `QuestionQueue`, clock, and isolated telemetry instance. Calling `start()` connects once and starts health reporting; `shutdown()` stops admission, clears waiting work, drains the active item, stops reporting, and disconnects once. Connection and shutdown failures reject their promises; only the process entrypoint sets the exit code.
 
 The default Gemini provider is created from configuration and the injected language store. Replace it with any object implementing `ask(question, options)` to change the provider without editing commands. Answer safety, character limits, concise retries, and Twitch chunking remain in the provider-independent answer handler. Provider HTTP retries and deadlines remain in `ai/gemini`. Replace a store with synchronous `get/set` operations to change persistence; failed writes must throw before changing the stored value. The file adapters retain atomic replacement, legacy-file migration, size limits, and last-known in-memory values.
 
@@ -16,7 +16,7 @@ The default Gemini provider is created from configuration and the injected langu
 
 `RateLimiter` exposes `consume` and progressive `penalize` operations. `Logger` exposes `debug/info/warn/error(event, metadata)`; `createObservability(sink)` routes sanitized operational records and periodic health through the same injected sink. Each application has its own command registry, cooldowns, queue, provider, stores, and telemetry. Compatibility exports in `services/`, command `index.ts` files, and former utility paths preserve existing callers; new composition imports the injected factories directly.
 
-Shared fakes in `src/test-support/fakes.ts` provide in-memory stores with write-failure controls, a provider with concurrency counters, deferred promises, a Twitch transport with connection/reply controls, and explicit validated test configuration. Integration tests exercise two independent applications, provider/store replacement, serial work, reply failures, shutdown draining, and startup failures without real network calls or local credentials.
+Shared fakes in `src/test-support/fakes/fakes.ts` provide in-memory stores with write-failure controls, a provider with concurrency counters, deferred promises, a Twitch transport with connection/reply controls, and explicit validated test configuration. Integration tests exercise two independent applications, provider/store replacement, serial work, reply failures, shutdown draining, and startup failures without real network calls or local credentials.
 
 ## Features
 
@@ -59,15 +59,31 @@ Phases 1, 2, and 3 were merged in [PR #11](https://github.com/angelobarilari/ai-
 ```text
 src/
   index.ts                 # Process boundary: dotenv/config, real stores and transport, signals
-  app.ts                   # Isolated application composition and lifecycle
-  runtime.ts               # Per-channel composition and optional shared integrations
-  integrations/            # Bounded Helix, EventSub, channel events and read-only OBS
-  dashboard/               # Authenticated loopback server and browser interface
-  config.ts                # Existing runtime configuration adapter
-  config/validate.ts       # Pure validator accepting explicit environment values
+  app/                     # Application composition and colocated tests
+    app.ts
+    app.test.ts
+  runtime/                 # Per-channel composition, shared integrations and integration tests
+    runtime.ts
+    runtime.test.ts
+    phase-seven.test.ts
+  integrations/
+    channel-events/
+      channel-events.ts
+      channel-events.test.ts
+    <integration>/         # Helix, EventSub, HTTP, OBS and WebSocket modules
+  dashboard/
+    server/                # Loopback server and HTTP tests
+    view/                  # Browser interface and UI behavior tests
+  config/
+    config.ts              # Process environment adapter
+    config.test.ts
+    validate/              # Pure validator and tests
+    integrations/          # Optional integration settings and tests
+    secrets/               # Shared credential guard inputs
   ai/
     types.ts               # AiProvider and AskOptions
-    answer.ts              # Provider-independent answer validation and chat delivery
+    answer/                # Provider-independent answer validation and integration tests
+    <module>/              # Context, memory, profiles and additional providers with tests
     gemini/
       index.ts             # HTTP transport, deadlines, bounded retries, telemetry
       prompt.ts            # Trusted system instructions and untrusted user message
@@ -78,19 +94,19 @@ src/
       index.ts             # Existing default handler and compatibility exports
       <command>.test.ts
     shared/                # Compatibility accessors and permission exports
-    router.ts              # Existing default-registry adapter
+    router/                # Default-registry adapter and tests
   twitch/
     types.ts               # Narrow transport contract
-    client.ts              # tmi.js adapter
-    client-options.ts      # Credentials and bounded reconnect settings
-    connection.ts          # Event wiring, connection state, disconnect handling
-    message-handler.ts     # Parsing, command dispatch, command rate limits
-    shutdown.ts            # Signal registration and compatibility shutdown adapter
-  queue/question-queue.ts  # Bounded serial scheduling, expiry, timeout, clear, drain
+    client/                # tmi.js adapter
+    client-options/        # Credentials and bounded reconnect settings
+    connection/            # Event wiring and lifecycle
+    message-handler/       # Parsing, dispatch and command rate limits
+    shutdown/              # Signal registration and shutdown adapter
+  queue/question-queue/    # Bounded queue implementation and tests
   stores/                  # StateStore<T>, atomic AI-state and language stores
   observability/           # JSON logger, metrics, health snapshots
   safety/                  # Normalization, content checks, permissions, rate limiter
-  services/                # Compatibility adapters for previous import paths
+  services/                # Compatibility adapters grouped with their tests
   utils/                   # Small reusable text and filesystem helpers
   test-support/            # Shared Twitch/provider/store fakes and environment helpers
 scripts/run-tests.mjs      # Cross-platform test discovery, watch, and JUnit reports
@@ -281,9 +297,9 @@ npm test
 `npm test` discovers every `src/**/*.test.ts` recursively with Node APIs, avoiding shell glob differences on Windows and Linux. It ignores symlinks, `dist/`, and `node_modules/`. Each test file runs in its own Node test process with TypeScript support; any failure produces a nonzero exit status. CI runs the same suite on Windows and Linux.
 
 ```bash
-npm test -- src/services/gemini.test.ts
+npm test -- src/services/gemini/gemini.test.ts
 npm run test:watch
-npm run test:watch -- src/services/gemini.test.ts
+npm run test:watch -- src/services/gemini/gemini.test.ts
 ```
 
 Watch mode rediscovers tests after source changes, including newly created nested tests. With explicit files, it keeps that selection. Stop with Ctrl+C.

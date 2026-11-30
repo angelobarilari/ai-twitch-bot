@@ -1,7 +1,7 @@
-import { config } from "../../config.js";
-import { askGemini, type GeminiRequester } from "../../services/gemini.js";
+import { config } from "../../config/config.js";
+import { askGemini, type GeminiRequester } from "../../services/gemini/gemini.js";
 import { observability } from "../../observability/index.js";
-import { isAiEnabled, setAiEnabled } from "../shared/ai-state.js";
+import { isAiEnabled, setAiEnabled } from "../shared/ai-state/ai-state.js";
 import { createQuestionHandler } from "./handler.js";
 export { createQuestionHandler } from "./handler.js";
 export type { ManagedQuestionCommand, QuestionQueueStatus } from "./handler.js";

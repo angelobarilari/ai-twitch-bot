@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CommandContext } from "../../types/commands.js";
-import { withTestEnvironment } from "../../test-support/with-test-environment.js";
+import { withTestEnvironment } from "../../test-support/with-test-environment/with-test-environment.js";
 
 let queueCommand: typeof import("./index.js").queueCommand;
 let stateDirectory: string;

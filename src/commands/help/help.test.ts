@@ -3,7 +3,7 @@ import { before, test } from "node:test";
 import type { CommandContext } from "../../types/commands.js";
 
 let helpCommand: typeof import("./index.js").helpCommand;
-let config: typeof import("../../config.js").config;
+let config: typeof import("../../config/config.js").config;
 
 before(async () => {
   const requiredVariables = [
@@ -45,7 +45,7 @@ before(async () => {
 
   try {
     ({ helpCommand } = await import("./index.js"));
-    ({ config } = await import("../../config.js"));
+    ({ config } = await import("../../config/config.js"));
   } finally {
     for (const [name, value] of previousValues) {
       if (typeof value === "undefined") delete process.env[name];

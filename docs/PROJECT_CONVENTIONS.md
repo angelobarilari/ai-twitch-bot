@@ -140,7 +140,21 @@ export const pingCommand: CommandHandler = async ({ reply }): Promise<void> => {
 };
 ```
 
-Testes ficam no mesmo nivel do modulo testado ou em seu diretorio.
+Cada módulo independente deve ter seu próprio diretório em kebab-case, agrupando a implementação e seus testes. Não deixar pares de implementação/teste soltos no diretório de um domínio. O padrão para módulos nomeados é:
+
+```text
+src/integrations/
+  channel-events/
+    channel-events.ts
+    channel-events.test.ts
+  eventsub/
+    eventsub.ts
+    eventsub.test.ts
+```
+
+Essa regra vale para todo o projeto, incluindo IA, configuração, dashboard, filas, stores, transporte, serviços e helpers compartilhados. Pastas já organizadas por funcionalidade, como comandos, utilitários e o provider Gemini, mantêm seus entrypoints `index.ts` e arquivos internos relacionados. Contratos compartilhados que contêm somente tipos podem permanecer em `types.ts` no domínio correspondente; `src/index.ts` continua sendo o ponto de entrada do processo.
+
+Testes de integração de um módulo ficam na pasta desse módulo, como `src/ai/context/context-integration.test.ts`. Suítes que abrangem todo um domínio podem ficar em sua pasta `integration/`. Ao mover arquivos, atualizar imports estáticos, dinâmicos, imports de tipos, caminhos relativos a `import.meta.url` e referências na documentação. A descoberta de testes e a cobertura continuam recursivas.
 
 Codigo compartilhado fica em:
 
@@ -154,11 +168,11 @@ Servicos externos ficam em:
 src/services/
 ```
 
-Na arquitetura da Fase 4, `src/services/` preserva adaptadores de compatibilidade. Novas implementações usam os módulos de domínio: `src/ai` para providers e respostas, `src/twitch` para transporte, `src/queue` para agendamento, `src/stores` para persistência, `src/observability` para logs/métricas/saúde e `src/safety` para conteúdo, permissões e limites de abuso. A composição fica em `src/app.ts`; o ponto de entrada `src/index.ts` carrega configuração, cria dependências reais e registra sinais.
+Na arquitetura da Fase 4, `src/services/` preserva adaptadores de compatibilidade. Novas implementações usam os módulos de domínio: `src/ai` para providers e respostas, `src/twitch` para transporte, `src/queue` para agendamento, `src/stores` para persistência, `src/observability` para logs/métricas/saúde e `src/safety` para conteúdo, permissões e limites de abuso. A composição fica em `src/app/app.ts`; o ponto de entrada `src/index.ts` carrega configuração, cria dependências reais e registra sinais.
 
-Fábricas de domínio recebem dependências explicitamente e não devem ler `.env`, abrir arquivos de estado ou iniciar conexões durante a importação. O validador independente é `src/config/validate.ts`; `src/config.ts` mantém o adaptador para o ambiente do processo. Comandos com dependências expõem a fábrica em `handler.ts`; os `index.ts` existentes mantêm handlers padrão para compatibilidade. Código novo de composição deve importar a fábrica sem inicializar esses adaptadores.
+Fábricas de domínio recebem dependências explicitamente e não devem ler `.env`, abrir arquivos de estado ou iniciar conexões durante a importação. O validador independente é `src/config/validate/validate.ts`; `src/config/config.ts` mantém o adaptador para o ambiente do processo. Comandos com dependências expõem a fábrica em `handler.ts`; os `index.ts` existentes mantêm handlers padrão para compatibilidade. Código novo de composição deve importar a fábrica sem inicializar esses adaptadores.
 
-Providers implementam `AiProvider`, stores implementam `StateStore<T>`, limitadores implementam `RateLimiter`, a fila implementa `QuestionQueue` e o logger implementa `Logger`. Prefira os contratos aos detalhes de implementação. Use os fakes compartilhados de `src/test-support/fakes.ts` e promessas controladas nos testes de integração; não use credenciais locais ou rede real.
+Providers implementam `AiProvider`, stores implementam `StateStore<T>`, limitadores implementam `RateLimiter`, a fila implementa `QuestionQueue` e o logger implementa `Logger`. Prefira os contratos aos detalhes de implementação. Use os fakes compartilhados de `src/test-support/fakes/fakes.ts` e promessas controladas nos testes de integração; não use credenciais locais ou rede real.
 
 Utilidades puras ficam em:
 
@@ -205,7 +219,7 @@ export const statusCommand: CommandHandler = async ({ reply, tags }): Promise<vo
 };
 ```
 
-Comandos novos devem ser registrados em `src/commands/router.ts`.
+Comandos novos devem ser registrados em `src/commands/router/router.ts`.
 
 ## 7. Validacao
 

@@ -1,6 +1,6 @@
 import type { CommandHandler } from "../../types/commands.js";
-import type { ConversationContext } from "../../ai/context.js";
-import { conversationKey } from "../shared/conversation-key.js";
+import type { ConversationContext } from "../../ai/context/context.js";
+import { conversationKey } from "../shared/conversation-key/conversation-key.js";
 
 /**
  * Creates a viewer command that clears only the caller's current channel context.

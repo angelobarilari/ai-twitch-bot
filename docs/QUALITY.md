@@ -9,7 +9,7 @@ npm test
 npm run test:watch
 npm run test:report
 npm run test:coverage
-npm run test:coverage -- src/services/gemini.test.ts
+npm run test:coverage -- src/services/gemini/gemini.test.ts
 ```
 
 `npm test` mantém a execução rápida sem relatórios. `test:report` executa a mesma descoberta e produz JUnit, preservando a saída no terminal. `test:coverage` executa a suíte uma vez, produz JUnit e mede a cobertura com c8/V8, remapeando os resultados para TypeScript. `--report` não é combinado com watch. Relatórios são sobrescritos na próxima execução; uma execução filtrada mede somente os testes selecionados e não representa a cobertura da suíte completa.

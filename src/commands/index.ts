@@ -6,7 +6,7 @@ export { pingCommand } from "./ping/index.js";
 export { queueCommand } from "./queue/index.js";
 export { questionCommand } from "./question/index.js";
 export { statusCommand } from "./status/index.js";
-export { createMessageHandler, parseCommand } from "./router.js";
+export { createMessageHandler, parseCommand } from "./router/router.js";
 export type {
   CommandContext,
   CommandHandler,

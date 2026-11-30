@@ -1,7 +1,7 @@
 import type { CommandHandler } from "../../types/commands.js";
-import type { ChannelMemory } from "../../ai/channel-memory.js";
+import type { ChannelMemory } from "../../ai/channel-memory/channel-memory.js";
 import type { Observability } from "../../observability/index.js";
-import { isModerator } from "../../safety/permissions.js";
+import { isModerator } from "../../safety/permissions/permissions.js";
 import { splitForTwitch } from "../../utils/split-for-twitch/index.js";
 
 /**

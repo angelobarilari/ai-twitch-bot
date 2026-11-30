@@ -4,10 +4,10 @@ import { mkdtempSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CommandContext } from "../../types/commands.js";
-import { withTestEnvironment } from "../../test-support/with-test-environment.js";
+import { withTestEnvironment } from "../../test-support/with-test-environment/with-test-environment.js";
 
 let languageCommand: typeof import("./index.js").languageCommand;
-let getResponseLanguage: typeof import("../../services/response-language.js").getResponseLanguage;
+let getResponseLanguage: typeof import("../../services/response-language/response-language.js").getResponseLanguage;
 let stateDirectory: string;
 let languageStateFile: string;
 
@@ -17,7 +17,8 @@ before(async () => {
 
   await withTestEnvironment({ AI_LANGUAGE_FILE: languageStateFile }, async () => {
     ({ languageCommand } = await import("./index.js"));
-    ({ getResponseLanguage } = await import("../../services/response-language.js"));
+    ({ getResponseLanguage } =
+      await import("../../services/response-language/response-language.js"));
   });
 });
 

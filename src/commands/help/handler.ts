@@ -1,6 +1,6 @@
 import { splitForTwitch } from "../../utils/split-for-twitch/index.js";
 import type { CommandHandler } from "../../types/commands.js";
-import type { AppConfig } from "../../config/validate.js";
+import type { AppConfig } from "../../config/validate/validate.js";
 /**
  * Creates the !help handler without process configuration or global state.
  * @param config Validated command limits.

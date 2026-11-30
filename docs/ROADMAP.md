@@ -313,7 +313,7 @@ src/
 - [x] Executar testes de integração com concorrência controlada.
 - [x] Mover mocks grandes para helpers compartilhados.
 
-Os contratos e as fábricas da aplicação não iniciam conexão, leem `.env` ou criam stores na importação. `src/index.ts` compõe as dependências reais; `src/app.ts` recebe transportes, stores, provider, fila e telemetria. Adaptadores nos caminhos anteriores preservam a API dos testes e comandos existentes. Os fakes compartilhados estão em `src/test-support/fakes.ts`. A suíte local passou em 130 testes sem carregar `.env`, incluindo isolamento entre instâncias, troca de provider e store, fila serial, falhas de reply, drenagem no shutdown e recuperação de saúde da persistência.
+Os contratos e as fábricas da aplicação não iniciam conexão, leem `.env` ou criam stores na importação. `src/index.ts` compõe as dependências reais; `src/app/app.ts` recebe transportes, stores, provider, fila e telemetria. Adaptadores nos caminhos anteriores preservam a API dos testes e comandos existentes. Os fakes compartilhados estão em `src/test-support/fakes/fakes.ts`. A suíte local passou em 130 testes sem carregar `.env`, incluindo isolamento entre instâncias, troca de provider e store, fila serial, falhas de reply, drenagem no shutdown e recuperação de saúde da persistência.
 
 ### Cobertura e organização da documentação
 

@@ -4,10 +4,10 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CommandContext } from "../../types/commands.js";
-import { withTestEnvironment } from "../../test-support/with-test-environment.js";
+import { withTestEnvironment } from "../../test-support/with-test-environment/with-test-environment.js";
 
 let statusCommand: typeof import("./index.js").statusCommand;
-let setAiEnabled: typeof import("../shared/ai-state.js").setAiEnabled;
+let setAiEnabled: typeof import("../shared/ai-state/ai-state.js").setAiEnabled;
 let stateDirectory: string;
 
 before(async () => {
@@ -19,7 +19,7 @@ before(async () => {
     },
     async () => {
       ({ statusCommand } = await import("./index.js"));
-      ({ setAiEnabled } = await import("../shared/ai-state.js"));
+      ({ setAiEnabled } = await import("../shared/ai-state/ai-state.js"));
     },
   );
 });

@@ -1,6 +1,6 @@
 import type { CommandHandler } from "../../types/commands.js";
 import type { StateStore } from "../../stores/types.js";
-import type { QuestionQueue } from "../../queue/question-queue.js";
+import type { QuestionQueue } from "../../queue/question-queue/question-queue.js";
 import type { Observability } from "../../observability/index.js";
 /**
  * Creates the !status handler without process configuration or global state.

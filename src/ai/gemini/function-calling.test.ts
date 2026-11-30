@@ -3,11 +3,11 @@ import { test } from "node:test";
 import { parseGeminiTurn } from "./response.js";
 import { buildGeminiBody } from "./prompt.js";
 import { createGeminiProvider } from "./index.js";
-import { createToolProvider } from "../tool-provider.js";
-import { createToolRegistry } from "../../tools/registry.js";
-import { createLocalTools } from "../../tools/local.js";
+import { createToolProvider } from "../tool-provider/tool-provider.js";
+import { createToolRegistry } from "../../tools/registry/registry.js";
+import { createLocalTools } from "../../tools/local/local.js";
 import { createObservability } from "../../observability/index.js";
-import { createTestConfig } from "../../test-support/fakes.js";
+import { createTestConfig } from "../../test-support/fakes/fakes.js";
 
 const response = (parts: unknown[]) => ({
   candidates: [{ content: { role: "model", parts }, finishReason: "STOP" }],

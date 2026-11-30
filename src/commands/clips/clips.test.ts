@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createClipsCommand } from "./index.js";
-import type { ChannelApi } from "../../integrations/helix.js";
+import type { ChannelApi } from "../../integrations/helix/helix.js";
 
 test("clips lists existing safe links and isolates invalid usage, empty results and failure", async () => {
   let value = ["https://clips.twitch.tv/One", "https://clips.twitch.tv/Two"];

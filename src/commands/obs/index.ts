@@ -1,5 +1,5 @@
 import type { CommandHandler } from "../../types/commands.js";
-import { isModerator } from "../../safety/permissions.js";
+import { isModerator } from "../../safety/permissions/permissions.js";
 /**
  * Exposes only OBS stream status to authorized channel operators.
  * @param status Optional read-only OBS integration.
