@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createMemoryCommand } from "./index.js";
-import { createChannelMemory } from "../../ai/channel-memory.js";
+import { createChannelMemory } from "../../ai/channel-memory/channel-memory.js";
 import { createObservability } from "../../observability/index.js";
 
 test("memory command authorizes mutations, validates usage, paginates public facts, and audits actors", async () => {

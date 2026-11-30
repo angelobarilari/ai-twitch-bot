@@ -1,8 +1,8 @@
 import type { AskOptions } from "../../ai/types.js";
-import type { ConversationContext } from "../../ai/context.js";
-import { conversationKey } from "../shared/conversation-key.js";
-import type { AppConfig } from "../../config/validate.js";
-import { configuredSecrets } from "../../config/secrets.js";
+import type { ConversationContext } from "../../ai/context/context.js";
+import { conversationKey } from "../shared/conversation-key/conversation-key.js";
+import type { AppConfig } from "../../config/validate/validate.js";
+import { configuredSecrets } from "../../config/secrets/secrets.js";
 import type { AiProvider } from "../../ai/types.js";
 import type { StateStore } from "../../stores/types.js";
 import type { Observability } from "../../observability/index.js";
@@ -10,12 +10,12 @@ import {
   createQuestionQueue,
   type QuestionQueue,
   type QueueStatus,
-} from "../../queue/question-queue.js";
-import { createAnswerHandler } from "../../ai/answer.js";
+} from "../../queue/question-queue/question-queue.js";
+import { createAnswerHandler } from "../../ai/answer/answer.js";
 import { normalizeChatText } from "../../safety/normalize-chat-text/index.js";
 import { isSafeChatText } from "../../safety/is-safe-chat-text/index.js";
-import { canAskQuestion } from "../../safety/permissions.js";
-import { createAbuseLimiter, type RateLimiter } from "../../safety/rate-limiter.js";
+import { canAskQuestion } from "../../safety/permissions/permissions.js";
+import { createAbuseLimiter, type RateLimiter } from "../../safety/rate-limiter/rate-limiter.js";
 import { remainingSeconds } from "../../utils/remaining-seconds/index.js";
 import type { CommandHandler } from "../../types/commands.js";
 export type QuestionQueueStatus = QueueStatus;

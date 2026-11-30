@@ -1,7 +1,7 @@
 import type { CommandHandler } from "../../types/commands.js";
 import type { StateStore } from "../../stores/types.js";
 import type { Observability } from "../../observability/index.js";
-import { isModerator } from "../../safety/permissions.js";
+import { isModerator } from "../../safety/permissions/permissions.js";
 /**
  * Creates the !ai handler without process configuration or global state.
  * @param state Injected AI switch store.

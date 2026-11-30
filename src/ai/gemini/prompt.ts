@@ -1,5 +1,5 @@
 import type { ProtocolPart } from "../../tools/types.js";
-import { modeInstructions, personaInstructions } from "../profiles.js";
+import { modeInstructions, personaInstructions } from "../profiles/profiles.js";
 import type { EducationalTask, AskOptions } from "../types.js";
 import type { ConversationTurn } from "../types.js";
 const taskInstructions: Record<EducationalTask, string> = {

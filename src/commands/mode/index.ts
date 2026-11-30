@@ -1,7 +1,7 @@
 import type { StateStore } from "../../stores/types.js";
 import type { CommandHandler } from "../../types/commands.js";
-import { isResponseMode, type ResponseMode } from "../../ai/profiles.js";
-import { isModerator } from "../../safety/permissions.js";
+import { isResponseMode, type ResponseMode } from "../../ai/profiles/profiles.js";
+import { isModerator } from "../../safety/permissions/permissions.js";
 import type { Observability } from "../../observability/index.js";
 
 /**

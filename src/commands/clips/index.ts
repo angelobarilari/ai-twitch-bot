@@ -1,5 +1,5 @@
 import type { CommandHandler } from "../../types/commands.js";
-import type { ChannelApi } from "../../integrations/helix.js";
+import type { ChannelApi } from "../../integrations/helix/helix.js";
 /**
  * Lists up to three existing clips from the configured channel.
  * @param api Optional channel-bound Twitch API.

@@ -1,5 +1,5 @@
 import { observability, type Observability } from "../../observability/index.js";
-import type { AppConfig } from "../../config/validate.js";
+import type { AppConfig } from "../../config/validate/validate.js";
 import type { AiProvider, AiGeneration, AskOptions } from "../types.js";
 import { buildGeminiBody } from "./prompt.js";
 import { parseGeminiTurn } from "./response.js";

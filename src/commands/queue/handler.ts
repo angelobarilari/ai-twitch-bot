@@ -1,6 +1,6 @@
 import type { CommandHandler } from "../../types/commands.js";
-import type { QuestionQueue } from "../../queue/question-queue.js";
-import { isModerator } from "../../safety/permissions.js";
+import type { QuestionQueue } from "../../queue/question-queue/question-queue.js";
+import { isModerator } from "../../safety/permissions/permissions.js";
 /**
  * Creates the !queue handler without process configuration or global state.
  * @param queue Injected queue inspection and moderation operations.

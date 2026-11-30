@@ -1,6 +1,6 @@
 import type { ToolDefinition, ToolCall, ModelContent, ToolExchange } from "../tools/types.js";
 export type EducationalTask = "explain" | "quiz" | "dailyfact" | "summarize";
-import type { Persona, ResponseMode } from "./profiles.js";
+import type { Persona, ResponseMode } from "./profiles/profiles.js";
 export type AskOptions = {
   signal?: AbortSignal;
   tools?: readonly ToolDefinition[];

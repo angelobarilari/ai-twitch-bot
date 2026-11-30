@@ -1,6 +1,6 @@
-import { config } from "./config.js";
-import { createRuntime } from "./runtime.js";
-import { registerShutdownHandlers } from "./twitch/shutdown.js";
+import { config } from "./config/config.js";
+import { createRuntime } from "./runtime/runtime.js";
+import { registerShutdownHandlers } from "./twitch/shutdown/shutdown.js";
 
 const app = createRuntime(config, { environment: process.env });
 

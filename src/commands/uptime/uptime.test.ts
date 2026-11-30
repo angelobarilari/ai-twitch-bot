@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createUptimeCommand } from "./index.js";
-import type { ChannelApi } from "../../integrations/helix.js";
+import type { ChannelApi } from "../../integrations/helix/helix.js";
 
 test("uptime validates usage, disabled integration, live/offline streams and API failure", async () => {
   let value: number | null = 3661;

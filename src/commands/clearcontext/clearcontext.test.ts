@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createClearContextCommand } from "./index.js";
-import { conversationKey } from "../shared/conversation-key.js";
-import { createConversationContext } from "../../ai/context.js";
+import { conversationKey } from "../shared/conversation-key/conversation-key.js";
+import { createConversationContext } from "../../ai/context/context.js";
 
 test("clearcontext validates arguments and deletes only the caller's channel session", async () => {
   const store = createConversationContext();

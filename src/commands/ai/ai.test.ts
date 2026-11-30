@@ -6,9 +6,9 @@ import { join } from "node:path";
 import type { CommandContext } from "../../types/commands.js";
 
 let aiCommand: typeof import("./index.js").aiCommand;
-let createAiStateStore: typeof import("../shared/ai-state.js").createAiStateStore;
-let isAiEnabled: typeof import("../shared/ai-state.js").isAiEnabled;
-let setAiEnabled: typeof import("../shared/ai-state.js").setAiEnabled;
+let createAiStateStore: typeof import("../shared/ai-state/ai-state.js").createAiStateStore;
+let isAiEnabled: typeof import("../shared/ai-state/ai-state.js").isAiEnabled;
+let setAiEnabled: typeof import("../shared/ai-state/ai-state.js").setAiEnabled;
 let stateDirectory: string;
 let previousStateFile: string | undefined;
 
@@ -17,7 +17,8 @@ before(async () => {
   previousStateFile = process.env.AI_STATE_FILE;
   process.env.AI_STATE_FILE = join(stateDirectory, "global-state.json");
   ({ aiCommand } = await import("./index.js"));
-  ({ createAiStateStore, isAiEnabled, setAiEnabled } = await import("../shared/ai-state.js"));
+  ({ createAiStateStore, isAiEnabled, setAiEnabled } =
+    await import("../shared/ai-state/ai-state.js"));
 });
 
 after(() => {

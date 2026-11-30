@@ -1,5 +1,5 @@
 import type { MessageHandler } from "../types/commands.js";
-import type { ChannelEvent } from "../integrations/channel-events.js";
+import type { ChannelEvent } from "../integrations/channel-events/channel-events.js";
 
 export type ChatTransport = {
   say: (channel: string, message: string) => Promise<unknown>;
